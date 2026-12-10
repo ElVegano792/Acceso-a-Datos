@@ -18,6 +18,7 @@
 		<class>model.Regions</class>
 		<properties>
 			<property name="jakarta.persistence.jdbc.url" value="jdbc:mariadb://localhost:3306/naciones" />
+<!-- 			<property name="jakarta.persistence.jdbc.url" value="jdbc:mariadb://localhost:3306/naciones?allowPublicKeyRetrieval=true&amp;sslMode=disable" /> -->
 			<property name="jakarta.persistence.jdbc.user" value="alumno" />
 			<property name="jakarta.persistence.jdbc.password" value="123" />
 			<!-- Crea/actualiza las tablas a partir de las entidades -->

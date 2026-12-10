@@ -2,7 +2,10 @@ package main;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -25,16 +28,17 @@ public class Main2 {
 		try {
 			// Sin usar JPQL
 			//listadoNombresPaises(em);
-			//verIdiomas(em, "Spain");
-			paisesDeUnContinente(em, "Europe");
+//			verIdiomas(em, "Spain");
+//			paisesDeUnContinente(em, "Europe");
 
 			// Usando JPQL
-			paisesDeUnContinente2(em, "Europe");
+//			paisesDeUnContinente2(em, "Europe");
 			//idiomasOficiales(em, "Canada");
 			//estadisticasDeUnPais(em, "Spain", 2018);
 			//paisesConMasPib(em, 2018);
 			//paisesPorRegion(em);
 			//paisesQueEmpiezanPor(em, "Sp");
+			System.out.println("hecho");
 		} catch (Exception e) {
 			System.out.println("Error: " + e.getMessage());
 		}
@@ -242,7 +246,7 @@ public class Main2 {
 			}
 		}
 		
-		public static void modificarArea(EntityManager em, String pais, BigDecimal area) {
+		public static void modificarArea(EntityManager em, String pais, double area) {
 			
 			EntityTransaction tx = em.getTransaction();
 			String jpql = "FROM Countries WHERE name = :pais";
@@ -251,7 +255,7 @@ public class Main2 {
 				
 				tx.begin();
 				Countries c = em.createQuery(jpql,Countries.class).setParameter("pais", pais).getSingleResult();
-				c.setArea(area);
+				c.setArea(new BigDecimal(area));
 				
 				tx.commit();
 				System.out.printf("¡Area actualizada a %d!\n",area);
@@ -262,7 +266,8 @@ public class Main2 {
 			}
 		}
 		
-		public static void cambiarFechaFestivoNacional(EntityManager em, String pais, Date nuevaFecha) {
+		// Si en la BD se usa Date es mejor poner en el método un LocalDate y luego transformar a Date  lo mismo aplica a modificarArea \\
+		public static void cambiarFechaFestivoNacional(EntityManager em, String pais, LocalDate nuevaFecha) {
 			
 			EntityTransaction tx = em.getTransaction();
 			String jpql = "FROM Countries WHERE name = :pais";
@@ -271,10 +276,32 @@ public class Main2 {
 				
 				tx.begin();
 				Countries c = em.createQuery(jpql,Countries.class).setParameter("pais", pais).getSingleResult();
-				c.setNationalDay(nuevaFecha);
+				c.setNationalDay(java.sql.Date.valueOf(nuevaFecha));
 				
 				tx.commit();
 				System.out.printf("¡Fecha nacional establecida!\n");
+				
+			} catch(Exception e){
+				tx.rollback();
+				System.out.println("Ruh roh, ha ocurrido un error.");
+			}
+			
+		}
+		
+		// Para borrar un registro \\
+		// Estaría bien meter una ventana de confirmación antes de borrar \\
+		public static void borrarRegion(EntityManager em, String region) {
+			
+			EntityTransaction tx = em.getTransaction();
+			String jpql = "FROM Regions WHERE name = :region";
+			
+			try {
+				
+				tx.begin();
+				Regions r = em.createQuery(jpql,Regions.class).setParameter("region", region).getSingleResult();
+				em.remove(r);
+				tx.commit();
+				System.out.println("Región borrada con éxito.");
 				
 			} catch(Exception e){
 				tx.rollback();
